@@ -1,60 +1,53 @@
 package codeit.sb06.otboo.comment.entity;
 
-import codeit.sb06.otboo.feed.entity.Feed;
-import codeit.sb06.otboo.user.entity.User;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EntityListeners;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
 import java.time.LocalDateTime;
-import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@EntityListeners(AuditingEntityListener.class)
-@Table(name = "comments")
+/**
+ *  피드별로 샤드키를 나눠서 댓글을 관리하면 몽고의 수평확장 하기에 적합?
+ *   여기서 인기 피드 하나에 댓글이 몰린다면?
+ *   feedId 와 created_at을 묶어 샤드 키를 설정
+ *   생성 날짜 범위에 따라 샤드 분리 하면
+ * **/
+
+@Document(collection = "comment")
+@CompoundIndex(
+    name = "feed_created_idx",
+    def = "{'feedId':1, 'createdAt': -1, 'id':-1}"
+)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 public class Comment {
 
   @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
-  private UUID id;
+  private String id;
 
-  @Column(name = "content", nullable = false)
   private String content;
 
   @CreatedDate
-  @Column(name = "created_at",nullable = false)
   private LocalDateTime createdAt;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "user_id", nullable = false)
-  private User user;
+  @Indexed
+  private String userId;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "feed_id",nullable = false)
-  private Feed feed;
+  private String feedId;
 
   @Builder
   public Comment(
-      String content
-      ,User user
-      ,Feed feed
+      String content,
+      String userId,
+      String feedId
   ) {
     this.content = content;
-    this.user = user;
-    this.feed = feed;
+    this.userId = userId;
+    this.feedId = feedId;
   }
 }
