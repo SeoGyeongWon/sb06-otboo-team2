@@ -64,6 +64,9 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/otboo
 
   mail:
     host: smtp.gmail.com

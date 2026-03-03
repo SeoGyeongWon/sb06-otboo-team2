@@ -17,6 +17,21 @@ services:
       timeout: 5s
       retries: 5
 
+  mongo:
+   image: mongo:8
+   container_name: otboo-mongo
+   ports:
+     - "27017:27017"
+   environment:
+     MONGO_INITDB_DATABASE: otboo
+   volumes:
+     - mongo_data:/data/db
+   healthcheck:
+     test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+     interval: 10s
+     timeout: 5s
+     retries: 5
+
   app:
     image: otboo-image
     container_name: otboo-app
@@ -60,3 +75,4 @@ services:
 volumes:
   pgdata:
   redis_data:
+  mongo_data:
